@@ -1,0 +1,708 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+:root {
+    --maze-size: 500px;
+
+    /* Dental practice palette */
+    --surgery-white: #f7fbfa;
+    --surgery-white-deep: #edf7f5;
+    --tile-line: #d9ece8;
+    --clinical-blue: #cceff4;
+    --clinical-blue-dark: #4baabc;
+    --purple: #c84ccd;
+    --purple-deep: #9a049f;
+    --mint: #7fffd4;
+    --mint-deep: #37cfa3;
+    --tooth-shadow: #b8d8d3;
+    --ink: #16363d;
+    --muted-ink: #527177;
+    --danger: #7864d8;
+    --panel: rgba(255, 255, 255, 0.88);
+    --panel-border: #cce5e1;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: 'Press Start 2P', system-ui, sans-serif;
+    color: var(--ink);
+
+    /* Soft dental-practice white, not plain white */
+    background:
+        radial-gradient(circle at top left, rgba(127, 255, 212, 0.22), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(204, 239, 244, 0.7), transparent 35%),
+        linear-gradient(135deg, var(--surgery-white), var(--surgery-white-deep));
+
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) var(--maze-size) minmax(220px, 1fr);
+    grid-template-areas:
+        "header header header"
+        "leaderboard main level"
+        "leaderboard main score"
+        "leaderboard main controls";
+    gap: 1.25rem;
+    align-items: center;
+    justify-items: center;
+    padding: 1.5rem;
+}
+
+body.purple {
+    background:
+        radial-gradient(circle at top left, var(--purple), transparent 25%),
+        radial-gradient(circle at bottom right, var(--purple), transparent 25%),
+        linear-gradient(135deg, var(--purple-deep), rgb(50, 4, 70));
+}
+
+body.purple::before{
+    background-image:
+        linear-gradient(135deg, var(--purple) 1px, transparent 1px),
+        linear-gradient(225deg, var(--purple) 1px, transparent 1px);
+}
+
+/* Subtle tiled clinic-floor effect */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(var(--tile-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--tile-line) 1px, transparent 1px);
+    background-size: 42px 42px;
+    opacity: 0.35;
+    z-index: -1;
+}
+
+/* Header */
+header {
+    grid-area: header;
+    text-align: center;
+    padding: 1rem;
+}
+
+.eyebrow,
+.tagline {
+    color: var(--muted-ink);
+    font-size: 0.55rem;
+    line-height: 1.8;
+}
+
+header h1 {
+    margin: 0.35em 0;
+    font-size: clamp(2rem, 5vw, 4em);
+    color: var(--clinical-blue-dark);
+    text-shadow:
+        0.05em 0.05em 0 #ffffff,
+        0.1em 0.1em 0 var(--tooth-shadow);
+}
+
+/* Overlay panels */
+.start,
+.reset,
+.next-level,
+.game-over {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 1000;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    align-items: center;
+    gap: 1em;
+
+    background: var(--panel);
+    color: var(--ink);
+    border: 0.25rem solid var(--mint);
+    border-radius: 1.5rem;
+    box-shadow:
+        0 1rem 2rem rgba(22, 54, 61, 0.2),
+        inset 0 0 0 0.25rem rgba(255, 255, 255, 0.85);
+    padding: 1.5rem 2rem;
+}
+
+.start,
+.reset,
+.next-level {
+    display: flex;
+}
+
+.start img {
+    width: 4rem;
+    height: 4rem;
+    object-fit: contain;
+    filter: drop-shadow(0 0.35rem 0.2rem rgba(22, 54, 61, 0.2));
+}
+
+.start h1,
+.reset h1,
+.next-level h1,
+.game-over h1 {
+    text-decoration: none;
+    color: var(--clinical-blue-dark);
+}
+
+.start p,
+.reset p,
+.next-level p,
+.game-over p {
+    margin-top: 0.8rem;
+    font-size: 0.55rem;
+    line-height: 1.6;
+    color: var(--muted-ink);
+}
+
+.game-over,
+.reset, .next-level {
+    display: none;
+}
+
+.game-over {
+    text-align: center;
+    border-color: var(--danger);
+}
+
+.settings-toggle {
+    margin: 0.8rem auto 0;
+    padding: 0.85rem 1rem;
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #ffffff, #d7fff4);
+    border: 0.18rem solid var(--panel-border);
+    border-radius: 1rem;
+    color: var(--clinical-blue-dark);
+    font-size: 0.75rem;
+    cursor: pointer;
+    box-shadow: 0 0.35rem 0 rgba(184, 216, 211, 0.8);
+}
+
+.settings {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: min(90vw, 28rem);
+    transform: translate(-50%, -50%);
+    z-index: 1100;
+    padding: 1.5rem 1.25rem;
+    background: var(--panel);
+    border: 0.25rem solid var(--clinical-blue-dark);
+    border-radius: 1.5rem;
+    box-shadow:
+        0 1rem 2rem rgba(22, 54, 61, 0.22),
+        inset 0 0 0 0.15rem rgba(255, 255, 255, 0.92);
+}
+
+.settings h1 {
+    margin-bottom: 1rem;
+    color: var(--clinical-blue-dark);
+    font-size: 1rem;
+    text-align: center;
+}
+
+.settings-row {
+    display: grid;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+    font-size: 0.75rem;
+    color: var(--ink);
+}
+
+.settings-row label {
+    display: block;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.settings-row input[type="range"],
+.settings-row input[type="url"] {
+    width: 100%;
+    border-radius: 0.9rem;
+    padding: 0.75rem 0.85rem;
+    border: 0.18rem solid var(--panel-border);
+    background: #ffffff;
+}
+
+.settings-note {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    color: var(--muted-ink);
+    font-size: 0.65rem;
+    line-height: 1.6;
+}
+
+.settings-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 1rem;
+}
+
+.settings-actions button {
+    flex: 1 1 45%;
+}
+
+.help-link {
+    display: inline-block;
+    text-decoration: none;
+    color: var(--clinical-blue-dark);
+    font-size: 0.75rem;
+    border-bottom: 0.12rem dashed var(--clinical-blue-dark);
+}
+
+.help-guide {
+    margin-top: 2rem;
+    display: none;
+    width: min(90vw, 500px);
+    padding: 1.25rem;
+    background: var(--panel);
+    border: 0.2rem solid var(--panel-border);
+    border-radius: 1.25rem;
+    box-shadow: 0 0.75rem 1.5rem rgba(22, 54, 61, 0.12);
+    text-align: left;
+}
+
+.help-guide h1 {
+    font-size: 0.85rem;
+    color: var(--clinical-blue-dark);
+    margin-bottom: 0.75rem;
+}
+
+.help-guide p {
+    font-size: 0.8rem;
+    color: var(--muted-ink);
+    line-height: 1.7;
+}
+
+/* Side panels */
+.leaderboard,
+.score, .level,
+.controls {
+    background: var(--panel);
+    border: 0.2rem solid var(--panel-border);
+    border-radius: 1.25rem;
+    box-shadow: 0 0.75rem 1.5rem rgba(22, 54, 61, 0.12);
+}
+
+.leaderboard {
+    grid-area: leaderboard;
+    width: 100%;
+    max-width: 320px;
+    padding: 1.25rem;
+    align-self: start;
+}
+
+.leaderboard h1,
+.score h1, .level h1,
+.lives h1 {
+    font-size: 0.85rem;
+    text-decoration: none;
+    color: var(--clinical-blue-dark);
+}
+
+.leaderboard ol {
+    margin-left: 2em;
+    margin-top: 1em;
+    text-align: left;
+}
+
+.leaderboard ol li {
+    font-size: 0.62rem;
+    line-height: 1.7;
+    padding: 0.65em 0;
+    color: var(--ink);
+}
+
+.score, .level {
+    width: 100%;
+    max-width: 260px;
+    padding: 1.25rem;
+    text-align: center;
+}
+
+.score {
+    grid-area: score;
+}
+
+.level {
+    grid-area: level;
+}
+
+.score p, .level p {
+    margin-top: 0.8rem;
+    font-size: 1.8rem;
+    color: var(--mint-deep);
+}
+
+/* Maze */
+main {
+    grid-area: main;
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    grid-template-rows: repeat(10, 1fr);
+    width: var(--maze-size);
+    height: var(--maze-size);
+    align-items: center;
+    justify-items: center;
+    align-self: flex-start;
+
+    background:
+        linear-gradient(135deg, #ffffff, #f0fbf8);
+    border: 0.4rem solid #ffffff;
+    outline: 0.25rem solid var(--clinical-blue);
+    border-radius: 1.25rem;
+    box-shadow:
+        0 1rem 2.5rem rgba(22, 54, 61, 0.2),
+        inset 0 0 0 0.2rem rgba(127, 255, 212, 0.18);
+    overflow: hidden;
+}
+
+.block {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+}
+
+/* Walls: clinical blue barriers */
+.wall {
+    width: 100%;
+    height: 100%;
+    background:
+        linear-gradient(135deg, #bfeef4, #74cad8);
+    box-shadow:
+        inset 0 0 0 0.1rem rgba(255, 255, 255, 0.7),
+        inset 0 -0.35rem 0 rgba(75, 170, 188, 0.35);
+}
+
+/* Points: mint toothpaste dots */
+.point {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 35% 35%, #ffffff 0 12%, var(--mint) 28%, var(--mint-deep) 100%);
+    box-shadow:
+        0 0 0.3rem rgba(55, 207, 163, 0.7),
+        0 0 0.75rem rgba(127, 255, 212, 0.45);
+}
+
+/* Player, enemies, powers */
+#player,
+.enemy,
+.power-up,
+.power-down {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: url(assets/images/assets.png);
+    background-repeat: no-repeat;
+    background-size: 467px 248px;
+    max-width: 45px;
+    max-height: 45px;
+    filter: drop-shadow(0 0.25rem 0.15rem rgba(22, 54, 61, 0.25));
+}
+
+#player {
+    background-position: -103px -101px;
+}
+
+.enemy {
+    background-position: -238px -15px;
+    animation: looking 2.5s infinite steps(1, end);
+}
+
+
+.power-up {
+    background-position: -348px -101px;
+}
+
+.power-down {
+    background-position: -301px -101px;
+}
+
+/* Lives */
+.lives {
+    grid-area:lives;
+    position: fixed;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    background: var(--panel);
+    border: 0.15rem solid var(--panel-border);
+    border-radius: 999px;
+    box-shadow: 0 0.5rem 1rem rgba(22, 54, 61, 0.12);
+}
+
+.lives ul {
+    display: flex;
+    gap: 0.35rem;
+}
+
+.lives li {
+    list-style: none;
+    width: 1.6em;
+    height: 1.6em;
+    border-radius: 100%;
+    background:
+        radial-gradient(circle at 35% 30%, #ffffff 0 10%, #f7fff9 35%, var(--mint) 100%);
+    border: 0.12rem solid var(--mint-deep);
+}
+
+/* Directional buttons */
+.controls {
+    grid-area: controls;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    grid-template-areas:
+        ". upArrow ."
+        "leftArrow . rightArrow"
+        ". downArrow .";
+    width: 25vh;
+    height: 25vh;
+    min-width: 180px;
+    min-height: 180px;
+    padding: 0.75rem;
+}
+
+button {
+    background: linear-gradient(135deg, #ffffff, #e6f8f5);
+    color: var(--clinical-blue-dark);
+    border: 0.18rem solid var(--panel-border);
+    border-radius: 0.9rem;
+    font: inherit;
+    cursor: pointer;
+    box-shadow: 0 0.35rem 0 rgba(184, 216, 211, 0.8);
+}
+
+button:hover {
+    transform: translateY(-0.08rem);
+    background: linear-gradient(135deg, #ffffff, #d7fff4);
+}
+
+button:active {
+    transform: translateY(0.12rem);
+    box-shadow: 0 0.15rem 0 rgba(184, 216, 211, 0.8);
+}
+
+button:nth-child(1) {
+    grid-area: leftArrow;
+}
+
+button:nth-child(2) {
+    grid-area: upArrow;
+}
+
+button:nth-child(3) {
+    grid-area: rightArrow;
+}
+
+button:nth-child(4) {
+    grid-area: downArrow;
+}
+
+/* Existing sprite animations kept here */
+@keyframes looking {
+    0%, 100% {
+        background-position: -249px -22px;
+    }
+
+    75% {
+        background-position: -299px -22px;
+    }
+
+    25% {
+        background-position: -202px -22px;
+    }
+
+    50% {
+        background-position: -350px -22px;
+    }
+}
+
+#player.down {
+    animation: down 0.75s infinite steps(1, end);
+}
+
+@keyframes down {
+    0%, 100% {
+        background-position: -103px -101px;
+    }
+
+    33% {
+        background-position: -103px -152px;
+    }
+
+    66% {
+        background-position: -103px -203px;
+    }
+}
+
+#player.up {
+    animation: up 0.75s infinite steps(1, end);
+}
+
+@keyframes up {
+    0%, 100% {
+        background-position: -103px -101px;
+    }
+
+    33% {
+        background-position: -103px -50px;
+    }
+
+    66% {
+        background-position: -103px 0px;
+    }
+}
+
+#player.left {
+    animation: left 0.75s infinite steps(1, end);
+}
+
+@keyframes left {
+    0%, 100% {
+        background-position: -103px -101px;
+    }
+
+    33% {
+        background-position: -52px -101px;
+    }
+
+    66% {
+        background-position: -2px -101px;
+    }
+}
+
+#player.right {
+    animation: right 0.75s infinite steps(1, end);
+}
+
+@keyframes right {
+    0%, 100% {
+        background-position: -103px -101px;
+    }
+
+    33% {
+        background-position: -155px -101px;
+    }
+
+    66% {
+        background-position: -203px -101px;
+    }
+}
+
+/* Existing game-state animations kept */
+@keyframes deathAnimation {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(0.5);
+    }
+
+    100% {
+        transform: scale(0);
+    }
+}
+
+@keyframes hitAnimation {
+    0%, 50% {
+        background-position: -103px -101px;
+        transform: scale(1);
+    }
+
+    25%, 75% {
+        background-position: -240px -186px;
+        transform: scale(0.75);
+    }
+}
+
+.dead {
+    animation: deathAnimation 1.5s ease-in-out forwards;
+}
+
+.hit {
+    animation: hitAnimation 1.5s steps(1, end) infinite;
+}
+
+/* Basic responsiveness */
+@media screen and (max-width: 1050px) {
+    /* :root {
+        --maze-size: min(82vw, 500px);
+    } */
+
+    body {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+            "header header"
+            "level score"
+            "main main"
+            "controls controls"
+            "leaderboard leaderboard";
+    }
+
+    .leaderboard{
+        max-width: var(--maze-size);
+    }
+
+    .controls{
+        width: 20vh;
+        height: 20vh;
+    }
+
+    body {
+        padding-bottom: 12rem; /* stops controls covering the bottom content */
+    }
+
+    .controls {
+        position: fixed;
+        left: 50%;
+        bottom: 1rem;
+        transform: translateX(-50%);
+        z-index: 900;
+
+        width: min(70vw, 260px);
+        height: min(70vw, 260px);
+
+        background: rgba(255, 255, 255, 0.92);
+        border: 0.2rem solid var(--panel-border);
+        border-radius: 1.25rem;
+        box-shadow: 0 0.75rem 1.5rem rgba(22, 54, 61, 0.22);
+    }
+
+    .controls button {
+        min-width: 3.5rem;
+        min-height: 3.5rem;
+        font-size: 1rem;
+        touch-action: manipulation;
+    }
+
+    main {
+        align-self: center;
+    }
+
+    header h1 {
+        font-size: 1.8rem;
+    }
+
+    .eyebrow,
+    .tagline {
+        font-size: 0.45rem;
+    }
+}

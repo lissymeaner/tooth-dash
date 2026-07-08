@@ -1,0 +1,9 @@
+[
+    {"id": "pointScored", "src":"assets\\audio\\sfx\\point.mp3"},
+    {"id": "player00", "src":"assets\\audio\\sfx\\player.mp3"},
+    {"id": "enemy", "src":"assets\\audio\\sfx\\enemy.mp3"},
+    {"id": "hit-dead", "src":"assets\\audio\\sfx\\dead.mp3"},
+    {"id": "player01", "src":"assets\\audio\\sfx\\player_power_up.mp3"},
+    {"id": "power-up", "src":"assets\\audio\\sfx\\power-up.mp3"},
+    {"id": "power-down", "src":"assets\\audio\\sfx\\power-down.mp3"}
+]

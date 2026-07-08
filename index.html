@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tooth Dash</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="shortcut icon" href="assets/images/favicon.ico" type="image/x-icon">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+    <header>
+        <p class="eyebrow">Dental Practice Maze Game</p>
+        <h1>Tooth Dash</h1>
+        <p class="tagline">Collect the mint toothpaste. Avoid the dentist drills.<br/>Even better, avoid the purple mouthwash!</p>
+    </header>
+
+    <div class="start">
+        <img src="assets/images/icon.png" alt="Tooth Dash logo">
+        <div>
+            <h1>Start</h1>
+            <p>Begin cleaning!</p>
+        </div>
+    </div>
+
+    <div class="next-level">
+        <h1>Next&gt;</h1>
+        <p>Good job, your teeth are clean!</p>
+    </div>
+
+    <div class="reset">
+        <h1>Reset?</h1>
+        <p>Try again from the waiting room.</p>
+    </div>
+
+    <div class="game-over">
+        <h1>Game Over</h1>
+        <p>The dentist drill got you.</p>
+    </div>
+
+    <div class="settings" id="settings-modal" aria-hidden="true">
+        <h1>Settings</h1>
+
+        <div class="settings-row">
+            <label for="music-volume">Music volume</label>
+            <input id="music-volume" type="range" min="0" max="1" step="0.01" value="0.35">
+        </div>
+
+        <div class="settings-row">
+            <label for="sfx-volume">SFX volume</label>
+            <input id="sfx-volume" type="range" min="0" max="1" step="0.01" value="0.25">
+        </div>
+
+        <div class="settings-row">
+            <!-- TODO: ADD A BROWSE BUTTON -->
+            <label>Custom music</label>
+            <div style="display:grid; gap: 1rem; grid-template-columns: 1fr 1fr;">
+                <div>
+                    <input type="radio" name="music-source" id="custom-music-radio" checked>
+                    <label for="custom-music" style="display: inline-block;">URL?</label>
+                    <input id="custom-music" type="url" placeholder="https://example.com/track.mp3">
+                </div>
+                <div>
+                    <input type="radio" name="music-source" id="custom-music-file-radio">
+                    <label for="custom-music-file" style="display: inline-block;">File?</label>
+                    <input type="file" id="custom-music-file" accept="audio/*" disabled>
+                </div>
+            </div>
+        </div>
+
+        <p class="settings-note">Use your own audio file. Paste a valid URL and save to preview your track.</p>
+
+        <div class="settings-actions">
+            <button class="settings-save" type="button">Save</button>
+            <button class="settings-close" type="button">Close</button>
+        </div>
+
+        <a class="help-link">Open help guide</a>
+    </div>
+
+    <aside class="leaderboard">
+        <h1>Leaderboard</h1>
+        <ol>
+            <!-- <li>Chris........100</li>
+            <li>Mark.........75</li>
+            <li>Tom..........50</li>
+            <li>John.........45</li>
+            <li>John2........40</li>
+            <li>John3........35</li> -->
+        </ol>
+    </aside>
+
+    <main aria-label="Tooth Dash maze"></main>
+
+    <button class="settings-toggle" type="button" aria-controls="settings-modal">Settings</button>
+    <section class="lives">
+        <h1>Lives</h1>
+        <ul>
+        </ul>
+    </section>
+
+    <section class="level">
+        <h1>Level</h1>
+        <p>0</p>
+    </section>
+
+    <section class="score">
+        <h1>Score</h1>
+        <p>0</p>
+    </section>
+
+    <section class="controls" aria-label="Movement controls">
+        <button id="lbttn" aria-label="Move left">&#9664;</button>
+        <button id="ubttn" aria-label="Move up">&#9650;</button>
+        <button id="rbttn" aria-label="Move right">&#9654;</button>
+        <button id="dbttn" aria-label="Move down">&#9660;</button>
+    </section>
+
+    <section id="help-guide" class="help-guide">
+        <h1>Help guide</h1>
+        <p>Move with the arrow keys or on-screen controls. Collect mint points, avoid enemies and the purple Listerines, use the Speed of Floss to your advantage, and use settings to adjust audio.</p>
+    </section>
+
+</body>
+
+</html>
